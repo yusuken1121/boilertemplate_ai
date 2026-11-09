@@ -5,7 +5,7 @@
  * `src/app/api/chat/route.ts`, and nothing in `SendMessageUseCase` changes.
  *
  * Writing it also surfaced a real limit of the port. `AIGenerateOptions`
- * carries `temperature` and `topP`, which Claude Opus 5 **rejects with a 400** —
+ * carries `temperature` and `topP`, which Claude Opus 5.5 **rejects with a 400** —
  * sampling parameters were removed in favour of `output_config.effort`. This
  * adapter therefore drops them rather than forwarding them. That is the honest
  * behaviour for a provider-agnostic contract: an option no provider can honour
@@ -19,7 +19,7 @@ import { logger } from "@/lib/logger"
 import { AnthropicClientFactory } from "./anthropic.client"
 
 const DEFAULTS = {
-  model: "claude-opus-5",
+  model: "claude-opus-5-5",
   /** Streaming has no HTTP-timeout pressure, so give the model room. */
   maxTokens: 64000,
 } as const
@@ -97,7 +97,7 @@ export class AnthropicGateway implements IAIGateway {
   ): RequestShape {
     if (options?.temperature !== undefined || options?.topP !== undefined) {
       logger.debug(
-        "Ignoring temperature/topP: Claude Opus 5 rejects sampling parameters",
+        "Ignoring temperature/topP: Claude Opus 5.5 rejects sampling parameters",
         { model: options?.model ?? DEFAULTS.model },
       )
     }

@@ -16,10 +16,10 @@ import { NONCE_HEADER, REQUEST_ID_HEADER } from "@/constants/http"
  * limits the damage; it does not prevent it. Options, cheapest first:
  *   - never deploy it (a daily-use personal tool rarely needs to be)
  *   - Vercel password protection / Cloudflare Access — no code
- *   - a single app password in middleware — see the project-setup skill
+ *   - a single app password in the proxy — see the project-setup skill
  *
  * Must live in `src/` — a project with a `src` directory ignores a
- * `middleware.ts` at the repository root, silently and with no warning.
+ * `proxy.ts` at the repository root, silently and with no warning.
  */
 function buildCsp(nonce: string, isDev: boolean, isHttps: boolean): string {
   return [
@@ -42,7 +42,7 @@ function buildCsp(nonce: string, isDev: boolean, isHttps: boolean): string {
   ].join("; ")
 }
 
-export default function middleware(req: NextRequest) {
+export default function proxy(req: NextRequest) {
   // Trust an upstream id when a proxy already assigned one, so a trace
   // survives the hop into this app.
   const requestId = req.headers.get(REQUEST_ID_HEADER) ?? crypto.randomUUID()

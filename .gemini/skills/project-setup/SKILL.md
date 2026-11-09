@@ -9,7 +9,7 @@ description: >-
 
 ## Tech Stack
 
-- **Framework**: Next.js 15 (App Router)
+- **Framework**: Next.js 16 (App Router)
 - **Language**: TypeScript (Strict Mode)
 - **Data Fetching**: TanStack React Query + Axios
 - **AI**: Google Generative AI SDK (Gemini)

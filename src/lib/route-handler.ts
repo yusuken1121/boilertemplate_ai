@@ -16,7 +16,7 @@ type Handler<TContext> = (
 /**
  * Wraps a Route Handler so every one of them behaves the same way:
  *
- * - the request id from `middleware.ts` becomes ambient, so every log line
+ * - the request id from `proxy.ts` becomes ambient, so every log line
  *   inside — including ones written deep in a use case — carries it
  * - the id is echoed on the response, so a user can quote it in a bug report
  * - any thrown value becomes a proper HTTP response via `handleRouteError`

@@ -49,9 +49,9 @@ export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   /**
-   * Set by `src/middleware.ts`.
+   * Set by `src/proxy.ts`.
    *
-   * Next applies it to its own scripts automatically, because middleware puts
+   * Next applies it to its own scripts automatically, because the proxy puts
    * the CSP on the *request* headers. It is passed to ThemeProvider by hand:
    * next-themes injects an inline script to set the theme class before first
    * paint, and a strict-dynamic CSP blocks it otherwise.

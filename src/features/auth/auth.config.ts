@@ -3,19 +3,19 @@ import { isUserRole } from "@/core/domain/user.entity"
 import { PATH } from "@/constants/path"
 
 /**
- * Edge-safe half of the Auth.js configuration.
+ * Lightweight half of the Auth.js configuration.
  *
- * `middleware.ts` runs on the Edge runtime, where the database driver and
- * Node's crypto are unavailable. This file therefore carries no providers and
- * touches no database — only the session shape and the route guard. The full
- * configuration (with the Credentials provider) lives in `./index.ts`, which
- * runs on Node.
+ * `proxy.ts` runs in front of every request, so it must stay cheap: this file
+ * carries no providers and touches no database — only the session shape and
+ * the route guard. The full configuration (with the Credentials provider)
+ * lives in `./auth.ts`.
  *
- * This split is the documented Auth.js v5 pattern; collapsing the two files
- * back into one breaks the middleware build.
+ * This split is the documented Auth.js v5 pattern. Collapsing the two files
+ * into one would pull the database driver and password hashing into the proxy
+ * bundle and run them on every request.
  */
 export const authConfig = {
-  // JWT sessions: no session table, and middleware can verify without a DB.
+  // JWT sessions: no session table, and the proxy can verify without a DB.
   session: { strategy: "jwt" },
   pages: {
     signIn: PATH.SIGN_IN,

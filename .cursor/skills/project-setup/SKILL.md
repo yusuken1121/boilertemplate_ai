@@ -10,7 +10,7 @@ description: >-
 
 ## Tech Stack
 
-- **Framework**: Next.js 15 (App Router)
+- **Framework**: Next.js 16 (App Router)
 - **Language**: TypeScript (Strict Mode)
 - **Data Fetching**: TanStack React Query + Axios
 - **Auth**: Auth.js v5 (`next-auth@5`), JWT sessions
@@ -30,7 +30,7 @@ Run it without `--apply` first — it prints exactly what it removes.
 
 The minimal profile has **no route guard**. If you deploy it, put a gate in
 front: Vercel password protection, Cloudflare Access, or a single app password
-in `src/middleware.ts`:
+in `src/proxy.ts`:
 
 ```typescript
 // after computing requestId, before returning the response
@@ -101,7 +101,7 @@ pnpm test:watch
 pnpm test:e2e      # Playwright smoke tests
 ```
 
-`*.spec.ts` runs in **node**, `*.spec.tsx` in **jsdom** (`vitest.config.ts`).
+`*.spec.ts` runs in **node**, `*.spec.tsx` in **jsdom** (`vitest.config.mts`).
 Tests sit next to the code they cover. The Playwright suite needs neither a
 database nor an API key — that is deliberate, so it runs on a fresh clone:
 
@@ -182,12 +182,12 @@ newest eligible one instead. Override for a single package with
 test asserts they are present.
 
 **Content-Security-Policy is deliberately not set.** A correct CSP for the App
-Router needs a per-request nonce generated in `src/middleware.ts` and threaded
+Router needs a per-request nonce generated in `src/proxy.ts` and threaded
 into the `<script>` tags — a real decision with real breakage risk, not a
 one-line default. Starting point:
 
 ```typescript
-// src/middleware.ts
+// src/proxy.ts
 const nonce = Buffer.from(crypto.randomUUID()).toString("base64")
 const csp = `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'; object-src 'none'; base-uri 'self';`
 requestHeaders.set("x-nonce", nonce)

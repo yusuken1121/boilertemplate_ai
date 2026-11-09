@@ -11,5 +11,5 @@
 # Anything touching credentials, sessions, or the database shape.
 /src/features/auth/         @yusuken1121
 /src/infrastructure/db/     @yusuken1121
-/src/middleware.ts          @yusuken1121
+/src/proxy.ts          @yusuken1121
 /drizzle/                   @yusuken1121

@@ -1,9 +1,11 @@
 "use client"
 
 import { useEffect } from "react"
+import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { AlertCircle, RefreshCcw } from "lucide-react"
 import { logger } from "@/lib/logger"
+import { PATH } from "@/constants/path"
 
 export default function Error({
   error,
@@ -39,8 +41,8 @@ export default function Error({
           <RefreshCcw className="h-4 w-4" />
           Try again
         </Button>
-        <Button variant="outline" onClick={() => (window.location.href = "/")}>
-          Go Home
+        <Button variant="outline" asChild>
+          <Link href={PATH.HOME}>Go Home</Link>
         </Button>
       </div>
     </div>

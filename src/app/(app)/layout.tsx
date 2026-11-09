@@ -5,7 +5,7 @@ import { getCurrentUser } from "@/features/auth/session"
 
 /**
  * Signed-in application shell.
- * `middleware.ts` has already redirected anonymous visitors to /sign-in, so
+ * `proxy.ts` has already redirected anonymous visitors to /sign-in, so
  * `user` is present in practice; the null branch keeps the type honest.
  */
 export default async function AppLayout({

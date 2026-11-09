@@ -45,12 +45,12 @@ the rule.
 - MUST wrap the body in `try/catch` and return `handleRouteError(error, context)`.
 - Do **not** use Server Actions.
 
-### `src/middleware.ts` (Route guard)
+### `src/proxy.ts` (Route guard)
 
 - Must live in `src/`. A project with a `src` directory ignores a root-level
-  `middleware.ts` silently.
-- Runs on the **Edge runtime** — import only `src/features/auth/auth.config.ts`,
-  never `auth.ts` (database) or anything using `node:crypto`.
+  `proxy.ts` silently.
+- Runs on every request — import only `src/features/auth/auth.config.ts`,
+  never `auth.ts` (database, password hashing).
 - Everything is private by default; add a route to `PUBLIC_PATHS` to open it.
 - `/api/*` gets **401 JSON**, never a redirect.
 

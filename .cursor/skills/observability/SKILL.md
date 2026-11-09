@@ -37,7 +37,7 @@ call sends everything to pino, Sentry or a log drain.
 
 Every request gets an id:
 
-1. `src/middleware.ts` reads `x-request-id` from the caller, or generates one.
+1. `src/proxy.ts` reads `x-request-id` from the caller, or generates one.
    An upstream proxy's id is preserved so a trace survives the hop.
 2. `routeHandler()` puts it in an `AsyncLocalStorage`, so it is ambient.
 3. `logger` attaches it to every line — including ones written deep inside a

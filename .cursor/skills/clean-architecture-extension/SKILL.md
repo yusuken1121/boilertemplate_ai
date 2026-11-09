@@ -73,7 +73,7 @@ and set `NEXT_PUBLIC_CHAT_PROVIDER`.
 ### A port is a contract, not a superset
 
 Writing the second gateway is what tells you whether the port is honest.
-`AIGenerateOptions` carries `temperature` and `topP`; Claude Opus 5 **rejects
+`AIGenerateOptions` carries `temperature` and `topP`; Claude Opus 5.5 **rejects
 sampling parameters with a 400**. The Anthropic adapter therefore drops them and
 logs at debug level, rather than mistranslating them into something else.
 

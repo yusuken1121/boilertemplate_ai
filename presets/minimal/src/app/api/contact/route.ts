@@ -39,7 +39,7 @@ export const POST = routeHandler(
  *
  * With no accounts, this endpoint is readable by anyone who can reach the
  * app. That is fine for a localhost tool and not fine on a public URL; see the
- * note at the top of `src/middleware.ts`.
+ * note at the top of `src/proxy.ts`.
  */
 export const GET = routeHandler("GET /api/contact", async (req: NextRequest) => {
   const { searchParams } = req.nextUrl

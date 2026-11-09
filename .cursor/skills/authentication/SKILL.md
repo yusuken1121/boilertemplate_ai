@@ -9,30 +9,30 @@ description: >-
 # Authentication
 
 Auth.js v5 (`next-auth@5`) with **JWT sessions** and a **Credentials** provider.
-JWT rather than database sessions so `middleware.ts` can verify a request without
-a database round trip on the Edge runtime.
+JWT rather than database sessions so `proxy.ts` can verify a request without
+a database round trip on every request.
 
 | Role              | Location                                        |
 | :---------------- | :---------------------------------------------- |
-| Edge-safe config  | `src/features/auth/auth.config.ts`              |
+| Proxy-safe config | `src/features/auth/auth.config.ts`              |
 | Full instance     | `src/features/auth/auth.ts`                     |
 | Session helpers   | `src/features/auth/session.ts`                  |
 | Credentials shape | `src/features/auth/auth.schema.ts`              |
 | Sign-in UI        | `src/features/auth/components/sign-in-form.tsx` |
-| Route guard       | `src/middleware.ts`                             |
+| Route guard       | `src/proxy.ts`                                  |
 | Auth.js endpoints | `src/app/api/auth/[...nextauth]/route.ts`       |
 | Type augmentation | `src/types/next-auth.d.ts`                      |
 
 ## The two-file split is mandatory
 
-`middleware.ts` runs on the **Edge runtime** — no `node:crypto`, no Postgres
-driver. So the config is split:
+`proxy.ts` runs in front of **every request**, so it must not reach the
+database or hash passwords. So the config is split:
 
 - `auth.config.ts` — session strategy, pages, callbacks. **No providers, no database.**
 - `auth.ts` — the same config plus the Credentials provider, which reaches the
   database and hashes passwords. **Node runtime only.**
 
-Collapsing them into one file breaks the middleware build. This is the documented
+Collapsing them into one file pulls the database into the proxy. This is the documented
 Auth.js v5 pattern, not a workaround.
 
 ## Reading the current user
@@ -58,7 +58,7 @@ what `src/app/(app)/layout.tsx` does).
 
 ## Route protection
 
-`src/middleware.ts` protects **everything by default**. A new route is private
+`src/proxy.ts` protects **everything by default**. A new route is private
 until it is added to `PUBLIC_PATHS`. Two response shapes:
 
 - a page → 302 to `/sign-in?callbackUrl=<path>`
@@ -67,8 +67,8 @@ until it is added to `PUBLIC_PATHS`. Two response shapes:
 The second matters: a 302 on a POST is followed by most HTTP clients, which then
 report a 200 for an HTML sign-in page — the failure looks like success.
 
-`src/middleware.ts` must live in `src/`. A project with a `src` directory ignores
-a root-level `middleware.ts` silently.
+`src/proxy.ts` must live in `src/`. A project with a `src` directory ignores
+a root-level `proxy.ts` silently.
 
 ## Roles
 

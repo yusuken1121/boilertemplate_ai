@@ -13,8 +13,7 @@ export type Database = PostgresJsDatabase<typeof schema>
  * `IUnitOfWork.transaction`.
  */
 export type DbExecutor =
-  | Database
-  | Parameters<Parameters<Database["transaction"]>[0]>[0]
+  Database | Parameters<Parameters<Database["transaction"]>[0]>[0]
 
 function createDatabase(): Database {
   const client = postgres(serverEnv("DATABASE_URL"), {

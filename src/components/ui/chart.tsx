@@ -104,6 +104,9 @@ ${colorConfig
 
 const ChartTooltip = RechartsPrimitive.Tooltip
 
+type TooltipValue = RechartsPrimitive.TooltipValueType
+type TooltipName = number | string
+
 function ChartTooltipContent({
   active,
   payload,
@@ -118,8 +121,16 @@ function ChartTooltipContent({
   color,
   nameKey,
   labelKey,
-}: React.ComponentProps<typeof RechartsPrimitive.Tooltip> &
-  React.ComponentProps<"div"> & {
+}: Omit<RechartsPrimitive.TooltipProps<TooltipValue, TooltipName>, "content"> &
+  // recharts 3 passes payload/label/active to the content renderer only, so
+  // they are no longer on `TooltipProps` and are declared here instead.
+  Partial<
+    Pick<
+      RechartsPrimitive.TooltipContentProps<TooltipValue, TooltipName>,
+      "active" | "payload" | "label"
+    >
+  > &
+  Omit<React.ComponentProps<"div">, "content"> & {
     hideLabel?: boolean
     hideIndicator?: boolean
     indicator?: "line" | "dot" | "dashed"
@@ -188,7 +199,7 @@ function ChartTooltipContent({
 
             return (
               <div
-                key={item.dataKey}
+                key={key}
                 className={cn(
                   "[&>svg]:text-muted-foreground flex w-full flex-wrap items-stretch gap-2 [&>svg]:h-2.5 [&>svg]:w-2.5",
                   indicator === "dot" && "items-center",
@@ -258,11 +269,14 @@ function ChartLegendContent({
   payload,
   verticalAlign = "bottom",
   nameKey,
-}: React.ComponentProps<"div"> &
-  Pick<RechartsPrimitive.LegendProps, "payload" | "verticalAlign"> & {
-    hideIcon?: boolean
-    nameKey?: string
-  }) {
+}: React.ComponentProps<"div"> & {
+  // recharts 3 passes `payload` to the content renderer only.
+  payload?: ReadonlyArray<RechartsPrimitive.LegendPayload>
+  verticalAlign?: RechartsPrimitive.LegendProps["verticalAlign"]
+} & {
+  hideIcon?: boolean
+  nameKey?: string
+}) {
   const { config } = useChart()
 
   if (!payload?.length) {

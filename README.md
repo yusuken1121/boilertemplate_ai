@@ -40,7 +40,7 @@ The preset deletes ~3,400 lines and 10 dependencies. It is one-way — `git` is
 the undo. Everything in `src/lib` survives either way.
 
 **Before deploying the minimal profile**, read the note at the top of
-`src/middleware.ts`: with no accounts, `/api/chat` is reachable by anyone who
+`src/proxy.ts`: with no accounts, `/api/chat` is reachable by anyone who
 finds the URL, and it calls a metered API. Keep it on localhost, or put a gate
 in front of it.
 
@@ -79,7 +79,7 @@ src/
 ├── components/          # Shared UI (shadcn/ui in components/ui)
 ├── constants/           # App config, routes, sidebar, form labels
 ├── lib/                 # HTTP client, env, logger, request context, rate limit
-├── middleware.ts        # Route guard + request id + CSP — must be inside src/
+├── proxy.ts             # Route guard + request id + CSP — must be inside src/
 ├── instrumentation.ts   # Startup wiring: pino, shared rate limiter
 └── hooks/ providers/ types/ types/
 ```
@@ -175,7 +175,7 @@ pnpm check:bundle   # bundle size budget (run after pnpm build)
 pnpm preset:minimal # strip to the personal-app profile (see above)
 ```
 
-`*.spec.ts` runs in **node**, `*.spec.tsx` in **jsdom** — see `vitest.config.ts`.
+`*.spec.ts` runs in **node**, `*.spec.tsx` in **jsdom** — see `vitest.config.mts`.
 
 ## Dependency policy
 
@@ -185,7 +185,7 @@ version, so CI and every developer resolve identically.
 
 ## Tech Stack
 
-Next.js 15 · TypeScript · React Query · Auth.js v5 · Drizzle + Postgres · Stripe · Gemini · Anthropic · Notion · Resend · S3/R2 · pino · Upstash · shadcn/ui · Tailwind v4 · Vitest · Playwright · pnpm
+Next.js 16 · TypeScript · React Query · Auth.js v5 · Drizzle + Postgres · Stripe · Gemini · Anthropic · Notion · Resend · S3/R2 · pino · Upstash · shadcn/ui · Tailwind v4 · Vitest · Playwright · pnpm
 
 ## Adding a Feature (Checklist)
 

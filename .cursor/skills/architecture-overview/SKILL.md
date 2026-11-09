@@ -45,7 +45,7 @@ import from `features`.
                                ▼
 ┌─────────────────────────────────────────────────────────────┐
 │  Route guard                                                 │
-│  src/middleware.ts — private by default; /api/* gets 401     │
+│  src/proxy.ts — private by default; /api/* gets 401          │
 └──────────────────────────────┬──────────────────────────────┘
                                │
                                ▼
@@ -77,7 +77,7 @@ aspirational — an import that crosses a layer the wrong way fails `pnpm lint`.
 ChatInterface                    [src/features/chat/components/]
   → useChatStream()              [src/features/chat/hooks/use-chat-stream.ts]
   → useSendMessageStream()       [src/features/chat/api/use-chat.ts]
-  → middleware                   [src/middleware.ts — 401 if anonymous]
+  → proxy                        [src/proxy.ts — 401 if anonymous]
   → POST /api/chat               [src/app/api/chat/route.ts]
        requireUser → enforceRateLimit → Zod → DI
   → SendMessageUseCase           [src/features/chat/use-cases/]
@@ -120,7 +120,7 @@ src/
 │   ├── layout.tsx  error.tsx  loading.tsx  not-found.tsx
 │   └── sitemap.ts  robots.ts  opengraph-image.tsx
 │
-├── middleware.ts                 # Route guard — must be inside src/
+├── proxy.ts                      # Route guard — must be inside src/
 │
 ├── core/                         # Pure TypeScript — no React, Next.js, or SDKs
 │   ├── domain/                   # message · user · audit-entry · pagination

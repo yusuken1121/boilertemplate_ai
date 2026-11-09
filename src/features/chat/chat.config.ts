@@ -7,7 +7,7 @@
  */
 export const CHAT_PROVIDERS = {
   gemini: { model: "gemini-2.0-flash-exp", label: "Gemini 2.0 Flash" },
-  anthropic: { model: "claude-opus-5", label: "Claude Opus 5" },
+  anthropic: { model: "claude-opus-5-5", label: "Claude Opus 5.5" },
 } as const
 
 export type ChatProvider = keyof typeof CHAT_PROVIDERS
@@ -22,7 +22,7 @@ export const CHAT_MODEL = CHAT_PROVIDERS[CHAT_PROVIDER].model
 export const CHAT_MODEL_LABEL = CHAT_PROVIDERS[CHAT_PROVIDER].label
 
 /**
- * Sampling temperature. Gemini honours it; Claude Opus 5 rejects sampling
+ * Sampling temperature. Gemini honours it; Claude Opus 5.5 rejects sampling
  * parameters outright, and its adapter drops this on purpose — see
  * `src/infrastructure/anthropic/anthropic-chat.gateway.ts`.
  */

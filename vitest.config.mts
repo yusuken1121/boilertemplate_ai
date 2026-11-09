@@ -3,9 +3,12 @@ import react from "@vitejs/plugin-react"
 import { defineConfig } from "vitest/config"
 
 const alias = {
-  "@": path.resolve(__dirname, "./src"),
+  "@": path.resolve(import.meta.dirname, "./src"),
   // See the file for why this is stubbed rather than resolved.
-  "server-only": path.resolve(__dirname, "./test/server-only-stub.ts"),
+  "server-only": path.resolve(
+    import.meta.dirname,
+    "./test/server-only-stub.ts",
+  ),
 }
 
 /**

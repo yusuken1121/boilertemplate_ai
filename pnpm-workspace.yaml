@@ -8,3 +8,12 @@ minimumReleaseAge: 10080
 # platform binary that drizzle-kit runs on.
 onlyBuiltDependencies:
   - esbuild
+
+# Security overrides for transitive dependencies that a direct dependency pins
+# to a vulnerable version (checked with `pnpm audit`). Remove an entry once the
+# parent package ships the fix itself.
+overrides:
+  # @typescript-eslint/typescript-estree (via eslint-config-next).
+  minimatch@>=7 <11.0.1: ^11.0.1
+  # drizzle-kit -> @esbuild-kit/core-utils.
+  esbuild@<0.25.0: ^0.25.0

@@ -209,7 +209,7 @@ async function main() {
       "  cp .env.example .env.local",
       "  pnpm check && pnpm build",
       "",
-      "Read src/middleware.ts before deploying: this profile has no accounts,",
+      "Read src/proxy.ts before deploying: this profile has no accounts,",
       "so every route is open to anyone who can reach the server.",
       "",
     ].join("\n"),

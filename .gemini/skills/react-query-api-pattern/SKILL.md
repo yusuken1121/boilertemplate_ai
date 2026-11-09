@@ -33,9 +33,7 @@ import { z } from "zod"
 import { createSomeGateway } from "@/infrastructure/some"
 import { SomeUseCase } from "@/core/use-cases/some.use-case"
 
-const InputSchema = z.object({
-  /* fields */
-})
+const InputSchema = z.object({/* fields */})
 
 export async function POST(req: NextRequest) {
   try {

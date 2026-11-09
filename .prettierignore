@@ -6,3 +6,5 @@ coverage
 pnpm-lock.yaml
 *.lock
 presets
+# Other checkouts of this repo (Claude Code worktrees) — linted in their own tree.
+.claude

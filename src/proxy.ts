@@ -9,10 +9,11 @@ import { NONCE_HEADER, REQUEST_ID_HEADER } from "@/constants/http"
  * Route guard, request id, and Content-Security-Policy.
  *
  * Must live in `src/` — a project with a `src` directory ignores a
- * `middleware.ts` at the repository root, silently and with no warning.
+ * `proxy.ts` at the repository root, silently and with no warning.
  *
- * Uses the edge-safe half of the Auth.js config (no database, no Node crypto),
- * so the middleware bundle stays within the Edge runtime's limits.
+ * Uses the lightweight half of the Auth.js config (no providers, no database),
+ * so the proxy stays cheap on every request. (Next 16 renamed `middleware` to
+ * `proxy`; it always runs on the Node.js runtime.)
  *
  * Everything is protected by default: a new route is private until it is added
  * to PUBLIC_PATHS. That is the safe direction to fail.

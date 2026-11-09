@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useSyncExternalStore } from "react"
 import { useTheme } from "next-themes"
 import { Moon, Sun } from "lucide-react"
 
@@ -21,13 +21,19 @@ const THEMES = [
   { value: "dark", label: "Dark", icon: Moon },
 ] as const
 
+const noopSubscribe = () => () => {}
+
 function ThemeToggle() {
   const { setTheme, theme } = useTheme()
-  const [mounted, setMounted] = useState(false)
-
   // `theme` is only known on the client — render a placeholder until then
-  // so the markup matches what the server produced.
-  useEffect(() => setMounted(true), [])
+  // so the markup matches what the server produced. The server snapshot is
+  // `false` and the client one `true`, which is "has hydrated" without an
+  // effect that sets state.
+  const mounted = useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false,
+  )
 
   if (!mounted) {
     return <Skeleton className="h-9 w-[76px]" />

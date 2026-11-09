@@ -1,5 +1,5 @@
 /**
- * HTTP header names shared between the Edge middleware, Node Route Handlers
+ * HTTP header names shared between the proxy, Route Handlers
  * and the browser. Kept free of any runtime-specific import so all three can
  * use it.
  */
