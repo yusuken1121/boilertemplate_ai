@@ -2,6 +2,12 @@ import { NextResponse, type NextRequest } from "next/server"
 import { createPasswordHasher } from "@/infrastructure/auth"
 import { createJobQueue, createUnitOfWork } from "@/infrastructure/db"
 import { SIGN_UP_RATE_LIMIT, signUpSchema } from "@/features/auth/auth.schema"
+import {
+  isAllowlistActive,
+  isEmailAllowed,
+} from "@/features/auth/domain/allowed-accounts"
+import { EmailNotAllowedError } from "@/features/auth/domain/registration"
+import { allowedEmailsFromEnv } from "@/features/auth/oauth"
 import { RegisterUserUseCase } from "@/features/auth/use-cases/register-user.use-case"
 import { clientKey, enforceRateLimit } from "@/lib/rate-limit"
 import { routeHandler } from "@/lib/route-handler"
@@ -19,6 +25,11 @@ export const POST = routeHandler(
     await enforceRateLimit(key, SIGN_UP_RATE_LIMIT)
 
     const input = signUpSchema.parse(await req.json())
+    const allowed = allowedEmailsFromEnv()
+
+    if (isAllowlistActive(allowed) && !isEmailAllowed(input.email, allowed)) {
+      throw new EmailNotAllowedError()
+    }
 
     const useCase = new RegisterUserUseCase(
       createUnitOfWork(),

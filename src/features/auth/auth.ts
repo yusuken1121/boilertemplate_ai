@@ -1,6 +1,7 @@
 import NextAuth, { type NextAuthConfig } from "next-auth"
 import Credentials from "next-auth/providers/credentials"
 import GitHub from "next-auth/providers/github"
+import Google from "next-auth/providers/google"
 import { DrizzleAdapter } from "@auth/drizzle-adapter"
 
 import { AUDIT_ACTIONS } from "@/core/domain/audit-entry.entity"
@@ -20,6 +21,16 @@ import { optionalEnv, serverEnv } from "@/lib/env"
 import { logger } from "@/lib/logger"
 import { authConfig } from "./auth.config"
 import { credentialsSchema } from "./auth.schema"
+import {
+  isAllowlistActive,
+  isEmailAllowed,
+  isGoogleEmailAllowed,
+} from "./domain/allowed-accounts"
+import {
+  allowedEmailsFromEnv,
+  isGitHubSignInConfigured,
+  isGoogleSignInConfigured,
+} from "./oauth"
 
 /**
  * The Auth.js instance. Node runtime only — it reaches the database.
@@ -35,27 +46,50 @@ import { credentialsSchema } from "./auth.schema"
 function oauthProviders(): NextAuthConfig["providers"] {
   // Enabled only when configured, so a project that does not want OAuth needs
   // no code change — and one that does needs no code change either.
-  if (
-    optionalEnv("AUTH_GITHUB_ID", "") === "" ||
-    optionalEnv("AUTH_GITHUB_SECRET", "") === ""
-  ) {
-    return []
+  const providers: NextAuthConfig["providers"] = []
+
+  if (isGitHubSignInConfigured()) {
+    providers.push(
+      GitHub({
+        clientId: serverEnv("AUTH_GITHUB_ID"),
+        clientSecret: serverEnv("AUTH_GITHUB_SECRET"),
+        // GitHub does not supply our role; default it the same way the DB does.
+        profile: (profile) => ({
+          id: String(profile.id),
+          name: profile.name ?? profile.login,
+          email: profile.email ?? `${profile.login}@users.noreply.github.com`,
+          image: profile.avatar_url,
+          role: "member" as const,
+        }),
+      }),
+    )
   }
 
-  return [
-    GitHub({
-      clientId: serverEnv("AUTH_GITHUB_ID"),
-      clientSecret: serverEnv("AUTH_GITHUB_SECRET"),
-      // GitHub does not supply our role; default it the same way the DB does.
-      profile: (profile) => ({
-        id: String(profile.id),
-        name: profile.name ?? profile.login,
-        email: profile.email ?? `${profile.login}@users.noreply.github.com`,
-        image: profile.avatar_url,
-        role: "member" as const,
+  if (isGoogleSignInConfigured()) {
+    providers.push(
+      Google({
+        clientId: serverEnv("AUTH_GOOGLE_ID"),
+        clientSecret: serverEnv("AUTH_GOOGLE_SECRET"),
+        // Google verifies the address, so linking it to an existing password
+        // account with the same email is the same person, not a takeover.
+        allowDangerousEmailAccountLinking: true,
+        profile: (profile) => ({
+          id: profile.sub,
+          name: profile.name ?? profile.email,
+          email: profile.email,
+          image: profile.picture,
+          role: "member" as const,
+        }),
       }),
-    }),
-  ]
+    )
+  }
+
+  return providers
+}
+
+function denySignIn(email: string | null | undefined, reason: string): false {
+  logger.warn("Sign-in rejected", { email, reason })
+  return false
 }
 
 export const { handlers, signIn, signOut, auth } = NextAuth(() => {
@@ -81,7 +115,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth(() => {
     trustHost: optionalEnv("AUTH_TRUST_HOST", "") === "true" || !IS_PRODUCTION,
     /**
      * The adapter persists OAuth accounts, so the same person signing in
-     * through GitHub twice is one user rather than two.
+     * through Google twice is one user rather than two.
      *
      * Attached **only when an OAuth provider is configured**. `DrizzleAdapter`
      * takes a live client, so building it unconditionally would make every
@@ -99,6 +133,38 @@ export const { handlers, signIn, signOut, auth } = NextAuth(() => {
           }),
         }
       : {}),
+    callbacks: {
+      ...authConfig.callbacks,
+      async signIn({ user, account, profile }) {
+        if (account?.provider === "credentials") return true
+
+        const allowed = allowedEmailsFromEnv()
+        const email = user.email
+
+        if (account?.provider === "google") {
+          const verified =
+            profile !== undefined &&
+            "email_verified" in profile &&
+            profile.email_verified === true
+
+          if (!verified) {
+            return denySignIn(email, "google_email_unverified")
+          }
+
+          if (!isGoogleEmailAllowed(email, allowed)) {
+            return denySignIn(email, "google_email_not_allowed")
+          }
+
+          return true
+        }
+
+        if (isAllowlistActive(allowed) && !isEmailAllowed(email, allowed)) {
+          return denySignIn(email, "oauth_email_not_allowed")
+        }
+
+        return true
+      },
+    },
     providers: [
       ...oauth,
       Credentials({
@@ -114,6 +180,17 @@ export const { handlers, signIn, signOut, auth } = NextAuth(() => {
           const auditLog = createAuditLogRepository()
           const hasher = createPasswordHasher()
           const { email, password } = parsed.data
+          const allowed = allowedEmailsFromEnv()
+
+          if (isAllowlistActive(allowed) && !isEmailAllowed(email, allowed)) {
+            await hasher.hash(password)
+            await auditLog.append({
+              actorEmail: email,
+              action: AUDIT_ACTIONS.SIGN_IN_FAILED,
+              metadata: { reason: "email_not_allowed" },
+            })
+            return null
+          }
 
           const user = await users.findByEmail(email)
 

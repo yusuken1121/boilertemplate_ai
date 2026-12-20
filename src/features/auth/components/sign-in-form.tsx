@@ -30,10 +30,28 @@ import { credentialsSchema, type CredentialsInput } from "../auth.schema"
 
 const EMPTY_FORM: CredentialsInput = { email: "", password: "" }
 
-export function SignInForm() {
+function signInErrorMessage(error: string | null): string | null {
+  if (error === null || error === "") return null
+  if (error === "AccessDenied") {
+    return "This account is not allowed to sign in."
+  }
+  if (error === "OAuthAccountNotLinked") {
+    return "This email is already registered with a different sign-in method."
+  }
+  return "Could not sign in. Try again."
+}
+
+export function SignInForm({
+  googleEnabled = false,
+}: {
+  googleEnabled?: boolean
+}) {
   const searchParams = useSearchParams()
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(
+    signInErrorMessage(searchParams.get("error")),
+  )
   const [isPending, setIsPending] = useState(false)
+  const [isGooglePending, setIsGooglePending] = useState(false)
 
   const form = useZodForm(credentialsSchema, { defaultValues: EMPTY_FORM })
 
@@ -68,16 +86,56 @@ export function SignInForm() {
     window.location.assign(searchParams.get("callbackUrl") ?? PATH.HOME)
   }
 
+  const onGoogleSignIn = async () => {
+    setError(null)
+    setIsGooglePending(true)
+    await signIn("google", {
+      callbackUrl: searchParams.get("callbackUrl") ?? PATH.HOME,
+    })
+  }
+
   return (
     <Card className="w-full max-w-sm">
       <CardHeader>
         <CardTitle>Sign in</CardTitle>
         <CardDescription>
-          Use the account created by{" "}
-          <code className="font-mono">pnpm db:seed</code>.
+          {googleEnabled ? (
+            "Use an allowed Google account, or the email and password for this app."
+          ) : (
+            <>
+              Use the account created by{" "}
+              <code className="font-mono">pnpm db:seed</code>.
+            </>
+          )}
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex flex-col gap-4">
+        {googleEnabled && (
+          <>
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              disabled={isGooglePending || isPending}
+              onClick={onGoogleSignIn}
+            >
+              {isGooglePending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Redirecting to Google...
+                </>
+              ) : (
+                "Continue with Google"
+              )}
+            </Button>
+            <div className="flex items-center gap-3 text-xs text-muted-foreground">
+              <span className="h-px flex-1 bg-border" />
+              or
+              <span className="h-px flex-1 bg-border" />
+            </div>
+          </>
+        )}
+
         <Form {...form}>
           {/*
             method="post" matters even though onSubmit preventDefaults: if the
@@ -133,7 +191,11 @@ export function SignInForm() {
               </p>
             )}
 
-            <Button type="submit" disabled={isPending} className="w-full">
+            <Button
+              type="submit"
+              disabled={isPending || isGooglePending}
+              className="w-full"
+            >
               {isPending ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />

@@ -19,6 +19,9 @@ export const authConfig = {
   session: { strategy: "jwt" },
   pages: {
     signIn: PATH.SIGN_IN,
+    // AccessDenied and OAuth failures come back here so the form can explain
+    // them, instead of Auth.js' default error page.
+    error: PATH.SIGN_IN,
   },
   providers: [],
   callbacks: {
@@ -26,7 +29,9 @@ export const authConfig = {
     jwt({ token, user }) {
       if (user) {
         token.id = user.id
-        token.role = user.role
+        // OAuth adapter rows can omit role on the first insert; the column
+        // default is `member`, and a missing claim must not land as undefined.
+        token.role = isUserRole(user.role) ? user.role : "member"
       }
       return token
     },
