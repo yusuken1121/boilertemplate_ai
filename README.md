@@ -49,7 +49,7 @@ in front of it.
 | Area          | What you get                                                                  |
 | :------------ | :---------------------------------------------------------------------------- |
 | Architecture  | Clean Architecture layers + feature slices, enforced by ESLint import zones   |
-| Auth          | Auth.js v5, JWT sessions, credentials sign-in, route guard, roles             |
+| Auth          | Auth.js v5, JWT sessions, credentials sign-in, Google SSO, allowlist, roles   |
 | Database      | Drizzle ORM + Postgres, Repository ports, migrations, seed script             |
 | AI            | Two interchangeable `IAIGateway` implementations (Gemini, Anthropic)          |
 | External data | Configurable Notion writer (any record shape)                                 |

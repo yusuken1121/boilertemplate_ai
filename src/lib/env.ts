@@ -27,6 +27,8 @@ const serverEnvSchema = z.object({
   /** OAuth (optional) — enabled only when both are present */
   AUTH_GITHUB_ID: z.string().min(1),
   AUTH_GITHUB_SECRET: z.string().min(1),
+  AUTH_GOOGLE_ID: z.string().min(1),
+  AUTH_GOOGLE_SECRET: z.string().min(1),
   /** Transactional email. Unset falls back to the log sender. */
   RESEND_API_KEY: z.string().min(1),
   /** Shared rate limiting. Unset falls back to the in-memory limiter. */

@@ -8,6 +8,14 @@ export class EmailAlreadyRegisteredError extends DomainError {
   }
 }
 
+export class EmailNotAllowedError extends DomainError {
+  override readonly status = 403
+
+  constructor() {
+    super("This email is not allowed to use this app")
+  }
+}
+
 export class InvalidResetTokenError extends DomainError {
   constructor() {
     super("This reset link is invalid or has expired")

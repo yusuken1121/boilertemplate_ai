@@ -90,15 +90,25 @@ already-signed-in visitor still presents a token without it — a cast would put
 ```typescript
 // src/features/auth/auth.ts
 import GitHub from "next-auth/providers/github"
+import Google from "next-auth/providers/google"
 
-providers: [GitHub, Credentials({ ... })]
+providers: [GitHub, Google, Credentials({ ... })]
 ```
 
-Add `AUTH_GITHUB_ID` / `AUTH_GITHUB_SECRET` to the schema in `src/lib/env.ts` and
-to `.env.example`. Auth.js reads `AUTH_<PROVIDER>_ID` / `_SECRET` by convention.
+Add `AUTH_GITHUB_ID` / `AUTH_GITHUB_SECRET` or `AUTH_GOOGLE_ID` /
+`AUTH_GOOGLE_SECRET` to the schema in `src/lib/env.ts` and to `.env.example`.
+Auth.js reads `AUTH_<PROVIDER>_ID` / `_SECRET` by convention.
 
-For OAuth you will usually also want a database adapter so accounts persist —
-that changes `session.strategy` and is a larger decision; see the Auth.js docs.
+OAuth uses the Drizzle adapter so the same person signing in twice is one user.
+The adapter is attached only when a provider is configured; JWT sessions stay
+in place.
+
+## Allowlisted accounts
+
+`AUTH_ALLOWED_EMAILS` is a comma-separated list. When it is set, credentials
+sign-in, sign-up, GitHub, and Google all refuse addresses that are not on it.
+Google refuses every account while the list is empty, so turning the Google
+button on cannot admit the whole internet.
 
 ## Type augmentation
 
@@ -109,10 +119,12 @@ nothing. `@auth/core` is a direct devDependency so the specifier resolves.
 
 ## Environment
 
-| Variable       | Required | Description                                   |
-| :------------- | :------- | :-------------------------------------------- |
-| `AUTH_SECRET`  | Yes      | JWT signing key. `openssl rand -base64 32`    |
-| `DATABASE_URL` | Yes      | Credentials provider looks users up in the DB |
+| Variable                     | Required | Description                                   |
+| :--------------------------- | :------- | :-------------------------------------------- |
+| `AUTH_SECRET`                | Yes      | JWT signing key. `openssl rand -base64 32`    |
+| `DATABASE_URL`               | Yes      | Credentials provider looks users up in the DB |
+| `AUTH_GOOGLE_ID` / `_SECRET` | Google   | Enables the Google sign-in button             |
+| `AUTH_ALLOWED_EMAILS`        | Google   | Comma-separated emails allowed to sign in     |
 
 The config is a function (`NextAuth(() => ({ ... }))`) so `serverEnv("AUTH_SECRET")`
 runs per request rather than at import time — a fresh clone must still `pnpm build`.

@@ -125,24 +125,26 @@ VS Code / Cursor: `.vscode/settings.json` enables format-on-save.
 
 ## Environment Variables
 
-| Variable                             | Required         | Description                                 |
-| :----------------------------------- | :--------------- | :------------------------------------------ |
-| `AUTH_SECRET`                        | Yes              | JWT signing key — `openssl rand -base64 32` |
-| `DATABASE_URL`                       | Yes              | Postgres connection string                  |
-| `GEMINI_API_KEY`                     | Chat (gemini)    | Google AI API key                           |
-| `ANTHROPIC_API_KEY`                  | Chat (anthropic) | Anthropic API key                           |
-| `NOTION_TOKEN`                       | Contact          | Notion integration token                    |
-| `NOTION_CONTACT_DATABASE_ID`         | Contact          | Target Notion database ID                   |
-| `NEXT_PUBLIC_CHAT_PROVIDER`          | No               | `"gemini"` (default) or `"anthropic"`       |
-| `NEXT_PUBLIC_APP_NAME`               | No               | Sidebar, tab title, Settings, OG image      |
-| `NEXT_PUBLIC_APP_DESCRIPTION`        | No               | Meta description                            |
-| `NEXT_PUBLIC_APP_URL`                | No               | `metadataBase`, sitemap, robots             |
-| `NEXT_PUBLIC_APP_VERSION`            | No               | Shown on the Settings page                  |
-| `DATABASE_POOL_MAX`                  | No               | Postgres pool size per instance (5)         |
-| `SEED_EMAIL` / `_PASSWORD` / `_NAME` | No               | First account created by `pnpm db:seed`     |
-| `NEXT_PUBLIC_API_URL`                | No               | API base URL (defaults to same origin)      |
-| `NEXT_PUBLIC_USE_MOCK`               | No               | `"true"` routes client calls to a mock      |
-| `NEXT_PUBLIC_MOCK_API_URL`           | No               | Mock API base URL                           |
+| Variable                                | Required         | Description                                 |
+| :-------------------------------------- | :--------------- | :------------------------------------------ |
+| `AUTH_SECRET`                           | Yes              | JWT signing key — `openssl rand -base64 32` |
+| `DATABASE_URL`                          | Yes              | Postgres connection string                  |
+| `GEMINI_API_KEY`                        | Chat (gemini)    | Google AI API key                           |
+| `ANTHROPIC_API_KEY`                     | Chat (anthropic) | Anthropic API key                           |
+| `NOTION_TOKEN`                          | Contact          | Notion integration token                    |
+| `NOTION_CONTACT_DATABASE_ID`            | Contact          | Target Notion database ID                   |
+| `NEXT_PUBLIC_CHAT_PROVIDER`             | No               | `"gemini"` (default) or `"anthropic"`       |
+| `NEXT_PUBLIC_APP_NAME`                  | No               | Sidebar, tab title, Settings, OG image      |
+| `NEXT_PUBLIC_APP_DESCRIPTION`           | No               | Meta description                            |
+| `NEXT_PUBLIC_APP_URL`                   | No               | `metadataBase`, sitemap, robots             |
+| `NEXT_PUBLIC_APP_VERSION`               | No               | Shown on the Settings page                  |
+| `DATABASE_POOL_MAX`                     | No               | Postgres pool size per instance (5)         |
+| `SEED_EMAIL` / `_PASSWORD` / `_NAME`    | No               | First account created by `pnpm db:seed`     |
+| `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` | Google           | Enables Google SSO                          |
+| `AUTH_ALLOWED_EMAILS`                   | Google           | Comma-separated emails allowed to sign in   |
+| `NEXT_PUBLIC_API_URL`                   | No               | API base URL (defaults to same origin)      |
+| `NEXT_PUBLIC_USE_MOCK`                  | No               | `"true"` routes client calls to a mock      |
+| `NEXT_PUBLIC_MOCK_API_URL`              | No               | Mock API base URL                           |
 
 ### How secrets are read
 
